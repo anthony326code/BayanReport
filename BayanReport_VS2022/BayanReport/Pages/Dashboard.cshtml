@@ -1,0 +1,87 @@
+@page
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<h2>Barangay @Model.BarangayName &ndash; Dashboard</h2>
+
+<section class="stats">
+    <div><strong>@Model.Totals["Pending"]</strong><span>Pending</span></div>
+    <div><strong>@Model.Totals["In Progress"]</strong><span>In Progress</span></div>
+    <div><strong>@Model.Totals["Fixed"]</strong><span>Fixed</span></div>
+</section>
+
+<form method="get" class="filters">
+    <label>Problem type
+        <select name="type">
+            <option value="0">All types</option>
+            @foreach (var t in Model.Types)
+            {
+                <option value="@t.TypeId" selected="@(Model.TypeFilter == t.TypeId)">@t.Name</option>
+            }
+        </select>
+    </label>
+    <label>Status
+        <select name="status">
+            <option value="">All statuses</option>
+            @foreach (var s in Statuses.All)
+            {
+                <option value="@s" selected="@(Model.StatusFilter == s)">@s</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn" asp-page="/Dashboard">Clear</a>
+</form>
+
+@if (Model.Reports.Count == 0)
+{
+    <div class="card"><p>No reports match.</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reference</th><th>Date</th><th>Problem</th><th>Location &amp; description</th>
+                    <th>Photo</th><th>Status</th><th>Update status (saved with a remark)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reports)
+                {
+                    <tr>
+                        <td><a asp-page="/Track" asp-route-ref="@r.ReferenceNo"><strong>@r.ReferenceNo</strong></a></td>
+                        <td>@Helpers.FormatDate(r.CreatedAt)</td>
+                        <td>@r.Type<br /><small>@r.Issue</small></td>
+                        <td><strong>@r.Location</strong><br /><small>@Helpers.Truncate(r.Description, 100)</small></td>
+                        <td><a href="~/uploads/@r.Photo" target="_blank"><img class="thumb" src="~/uploads/@r.Photo" alt="Report photo" /></a></td>
+                        <td>
+                            <span class="@Helpers.BadgeClass(r.Status)">@r.Status</span>
+                            @if (!string.IsNullOrEmpty(r.LastRemark))
+                            {
+                                <br /><small>Last remark: @r.LastRemark</small>
+                            }
+                        </td>
+                        <td>
+                            <form method="post" asp-page-handler="UpdateStatus" class="update-form">
+                                <input type="hidden" name="reportId" value="@r.ReportId" />
+                                <input type="hidden" name="fType" value="@Model.TypeFilter" />
+                                <input type="hidden" name="fStatus" value="@Model.StatusFilter" />
+                                <select name="newStatus">
+                                    @foreach (var s in Statuses.All)
+                                    {
+                                        <option value="@s" selected="@(r.Status == s)">@s</option>
+                                    }
+                                </select>
+                                <input type="text" name="remark" maxlength="255" placeholder="Remark for the resident" />
+                                <button class="btn btn-small btn-primary" type="submit">Save update</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

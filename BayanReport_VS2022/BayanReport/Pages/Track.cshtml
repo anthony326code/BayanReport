@@ -1,0 +1,71 @@
+@page
+@model TrackModel
+@{
+    ViewData["Title"] = "Track a Report";
+}
+<div class="form-card">
+    <h2>Track a report</h2>
+    <form method="get" class="inline-search">
+        <input type="text" name="ref" value="@Model.RefNo" placeholder="Enter reference number, e.g. BR-0001" />
+        <button class="btn btn-primary" type="submit">Track</button>
+    </form>
+</div>
+
+@if (Model.Searched && Model.Report == null)
+{
+    <div class="alert alert-error">No report was found for "@Model.RefNo". Please check the number and try again.</div>
+}
+
+@if (Model.Report != null)
+{
+    var r = Model.Report;
+    var current = Array.IndexOf(Statuses.All, r.Status);
+    <div class="card">
+        <h3>Report @r.ReferenceNo <span class="@Helpers.BadgeClass(r.Status)">@r.Status</span></h3>
+
+        <ol class="timeline">
+            @for (var i = 0; i < Statuses.All.Length; i++)
+            {
+                <li class="@(i < current ? "done" : (i == current ? "active" : ""))">@Statuses.All[i]</li>
+            }
+        </ol>
+
+        <div class="detail-grid">
+            <div>
+                <p><strong>Problem:</strong> @r.Type &ndash; @r.Issue</p>
+                <p><strong>Barangay:</strong> @r.Barangay</p>
+                <p><strong>Location:</strong> @r.Location</p>
+                <p><strong>Date submitted:</strong> @Helpers.FormatDate(r.CreatedAt)</p>
+                <p><strong>Description:</strong><br />@r.Description</p>
+            </div>
+            <div>
+                <a href="~/uploads/@r.Photo" target="_blank">
+                    <img class="photo-large" src="~/uploads/@r.Photo" alt="Photo of the problem" />
+                </a>
+            </div>
+        </div>
+
+        <h4>Updates from the barangay</h4>
+        @if (Model.Updates.Count == 0)
+        {
+            <p class="muted">No updates yet. The barangay has not responded to this report.</p>
+        }
+        else
+        {
+            <ul class="history">
+                @for (var n = 0; n < Model.Updates.Count; n++)
+                {
+                    var u = Model.Updates[n];
+                    <li>
+                        <strong>Update #@(n + 1)</strong> <span class="@Helpers.BadgeClass(u.Status)">@u.Status</span>
+                        <small>@Helpers.FormatDate(u.CreatedAt) &middot; @u.Official</small>
+                        @if (!string.IsNullOrEmpty(u.Remark))
+                        {
+                            <p>@u.Remark</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}

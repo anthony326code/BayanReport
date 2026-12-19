@@ -1,0 +1,31 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="form-card">
+    <h2>Create a resident account</h2>
+    @foreach (var err in Model.Errors)
+    {
+        <div class="alert alert-error">@err</div>
+    }
+    <form method="post">
+        <label>Full name *
+            <input type="text" name="FullName" maxlength="100" value="@Model.FullName" />
+        </label>
+        <label>Email address *
+            <input type="text" name="Email" maxlength="120" value="@Model.Email" />
+        </label>
+        <label>Mobile number (optional)
+            <input type="text" name="Mobile" maxlength="20" value="@Model.Mobile" />
+        </label>
+        <label>Password * (at least @Helpers.MinPasswordLength characters)
+            <input type="password" name="Password" />
+        </label>
+        <label>Confirm password *
+            <input type="password" name="Confirm" />
+        </label>
+        <button class="btn btn-primary" type="submit">Register</button>
+    </form>
+    <p class="muted">Already have an account? <a asp-page="/Login">Log in</a></p>
+</div>

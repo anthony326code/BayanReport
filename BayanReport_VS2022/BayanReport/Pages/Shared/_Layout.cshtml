@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - BayanReport</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="container nav">
+        <a class="brand" asp-page="/Index">Bayan<span>Report</span></a>
+        <nav>
+            <a asp-page="/Index">Home</a>
+            <a asp-page="/Track">Track a Report</a>
+            @if (User.Identity.IsAuthenticated)
+            {
+                if (User.IsInRole("official"))
+                {
+                    <a asp-page="/Dashboard">Dashboard</a>
+                }
+                else
+                {
+                    <a asp-page="/Report">Report a Problem</a>
+                    <a asp-page="/MyReports">My Reports</a>
+                }
+                <a asp-page="/ChangePassword">Change Password</a>
+                <a asp-page="/Logout">Log out (@User.Identity.Name)</a>
+            }
+            else
+            {
+                <a asp-page="/Register">Register</a>
+                <a asp-page="/Login">Log in</a>
+            }
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">@TempData["Error"]</div>
+    }
+    @RenderBody()
+</main>
+
+<footer class="footer">
+    <div class="container">BayanReport &middot; Street problem reporting and tracking for the barangays of Liloan, Cebu</div>
+</footer>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

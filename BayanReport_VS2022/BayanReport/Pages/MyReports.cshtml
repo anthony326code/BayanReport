@@ -1,0 +1,52 @@
+@page
+@model MyReportsModel
+@{
+    ViewData["Title"] = "My Reports";
+}
+<h2>My Reports</h2>
+@if (Model.Reports.Count == 0)
+{
+    <div class="card">
+        <p>You have not filed any reports yet.</p>
+        <a class="btn btn-primary" asp-page="/Report">Report a Problem</a>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reference</th><th>Date</th><th>Problem</th><th>Barangay</th>
+                    <th>Location</th><th>Photo</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reports)
+                {
+                    <tr>
+                        <td><strong>@r.ReferenceNo</strong></td>
+                        <td>@Helpers.FormatDate(r.CreatedAt)</td>
+                        <td>@r.Type<br /><small>@r.Issue</small></td>
+                        <td>@r.Barangay</td>
+                        <td>@r.Location</td>
+                        <td><a href="~/uploads/@r.Photo" target="_blank"><img class="thumb" src="~/uploads/@r.Photo" alt="Report photo" /></a></td>
+                        <td><span class="@Helpers.BadgeClass(r.Status)">@r.Status</span></td>
+                        <td class="actions">
+                            <a class="btn btn-small" asp-page="/Track" asp-route-ref="@r.ReferenceNo">View</a>
+                            @if (r.Status == "Pending")
+                            {
+                                <a class="btn btn-small" asp-page="/EditReport" asp-route-id="@r.ReportId">Edit</a>
+                                <form method="post" asp-page-handler="Delete" class="inline"
+                                      onsubmit="return confirm('Delete report @(r.ReferenceNo)? This cannot be undone.');">
+                                    <input type="hidden" name="reportId" value="@r.ReportId" />
+                                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

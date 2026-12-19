@@ -1,0 +1,26 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+<section class="hero">
+    <h1>See a problem on your street? Report it.</h1>
+    <p>Report broken streetlights, potholes and clogged drains in Liloan, Cebu. Get a reference number and watch what your barangay does about it.</p>
+    <div class="hero-buttons">
+        <a class="btn btn-primary" asp-page="/Report">Report a Problem</a>
+        <a class="btn" asp-page="/Track">Track a Report</a>
+        <a class="btn btn-outline" asp-page="/Login">Admin Login</a>
+    </div>
+</section>
+
+<section class="grid3">
+    <div class="card"><h3>Streetlight</h3><p>Dark stretches and lights that stopped working.</p></div>
+    <div class="card"><h3>Pothole / Road Damage</h3><p>Holes, cracks and sinking roads.</p></div>
+    <div class="card"><h3>Drainage</h3><p>Clogged canals, flooding spots and missing covers.</p></div>
+</section>
+
+<section class="stats">
+    <div><strong>@Model.Total</strong><span>reports filed</span></div>
+    <div><strong>@Model.FixedCount</strong><span>problems fixed</span></div>
+    <div><strong>14</strong><span>barangays in Liloan</span></div>
+</section>

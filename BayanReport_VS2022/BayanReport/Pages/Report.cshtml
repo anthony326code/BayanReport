@@ -1,0 +1,75 @@
+@page
+@model ReportModel
+@{
+    ViewData["Title"] = "Report a Problem";
+}
+@if (Model.DoneRef != null)
+{
+    <div class="form-card center">
+        <h2>Report submitted</h2>
+        <p>Your reference number is</p>
+        <div class="refbox">@Model.DoneRef</div>
+        <p class="muted">Write it down or take a screenshot. You can use it to track your report.</p>
+        <p>
+            <a class="btn btn-primary" asp-page="/Track" asp-route-ref="@Model.DoneRef">Track this report</a>
+            <a class="btn" asp-page="/MyReports">My Reports</a>
+            <a class="btn btn-outline" asp-page="/Report">Report another</a>
+        </p>
+    </div>
+}
+else
+{
+    <div class="form-card">
+        <h2>Report a street problem</h2>
+        @foreach (var err in Model.Errors)
+        {
+            <div class="alert alert-error">@err</div>
+        }
+        <form method="post" enctype="multipart/form-data">
+            <label>Problem type *
+                <select name="TypeId" id="type_id">
+                    <option value="0">-- Choose a problem type --</option>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t.TypeId" selected="@(Model.TypeId == t.TypeId)">@t.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Specific problem *
+                <select name="IssueId" id="issue_id"></select>
+            </label>
+            <label>Barangay *
+                <select name="BarangayId">
+                    <option value="0">-- Choose your barangay --</option>
+                    @foreach (var b in Model.Barangays)
+                    {
+                        <option value="@b.BarangayId" selected="@(Model.BarangayId == b.BarangayId)">@b.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Street or nearby landmark *
+                <input type="text" name="Location" maxlength="200" value="@Model.Location" placeholder="e.g. Along the main road, near the chapel" />
+            </label>
+            <label>Description *
+                <textarea name="Description" rows="4" maxlength="1000" placeholder="Describe the problem and how long it has been there">@Model.Description</textarea>
+            </label>
+            <label>Photo of the problem * (JPG, PNG, GIF or WEBP)
+                <input type="file" name="Photo" id="photo" accept="image/*" />
+            </label>
+            <img id="preview" class="preview" alt="Photo preview" style="display:none" />
+            <button class="btn btn-primary" type="submit">Submit report</button>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.DoneRef == null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                setupIssueSelect('type_id', 'issue_id', @Json.Serialize(Model.Issues), @Model.IssueId);
+                setupPhotoPreview('photo', 'preview');
+            });
+        </script>
+    }
+}
